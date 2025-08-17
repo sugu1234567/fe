@@ -1,0 +1,143 @@
+<app-header></app-header>
+<p-toast></p-toast>
+
+<div class="surface-ground px-4 py-4">
+  <div class="layout-container">
+    <!-- Bộ lọc ở bên trái -->
+    <!-- Trong file product-category.component.html -->
+    <div class="filter-sidebar">
+      <h3 class="text-xl font-medium mb-3">Bộ lọc sản phẩm</h3>
+      <app-product-filter 
+        (filterChange)="onFilterChange($event)"
+        (resetFilter)="clearFilters()"></app-product-filter>
+    </div>
+
+    <!-- Phần nội dung chính -->
+    <div class="main-content">
+      <!-- Lặp qua từng danh mục sản phẩm -->
+      <div *ngFor="let category of categories" class="category-wrapper mb-6">
+        <!-- Tiêu đề danh mục -->
+        <div class="category-title text-center mb-4">
+          <h2 class="text-2xl font-bold text-900 m-0">{{category.name}}</h2>
+          <div class="divider-container">
+            <div class="divider-line"></div>
+          </div>
+        </div>
+
+        <!-- Grid hiển thị sản phẩm -->
+        <div class="product-grid">
+          <!-- Skeleton loaders khi đang tải -->
+          <ng-container *ngIf="loading">
+            <div *ngFor="let i of [0,1,2,3]">
+              <div class="product-card">
+                <div class="product-image">
+                  <p-skeleton height="180px" width="100%"></p-skeleton>
+                </div>
+                <div class="product-info">
+                  <p-skeleton height="1.5rem" styleClass="mb-2"></p-skeleton>
+                  <p-skeleton height="2rem" width="60%" styleClass="mb-2"></p-skeleton>
+                  <p-skeleton height="2.5rem"></p-skeleton>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- Danh sách sản phẩm -->
+          <ng-container *ngIf="!loading">
+            <div *ngFor="let product of getProductsByCategory(category.categoryId || '')">
+              <div class="product-card">
+                <!-- Hình ảnh sản phẩm -->
+                <div class="product-image" (click)="navigateToProductDetail(product)">
+                  <img [src]="getProductImage(product)" [alt]="product.name">
+                </div>
+                
+                <!-- Thông tin sản phẩm -->
+                <div class="product-info">
+                  <div class="product-name">{{product.name}}</div>
+                  <!-- Hiển thị rating nếu có -->
+                  <div class="product-rating" *ngIf="product.averageRating">
+                    <p-rating [ngModel]="product.averageRating" [readonly]="true" cancel="false"></p-rating>
+                    <span class="review-count">({{product.totalReviews || 0}})</span>
+                  </div>
+                  <div class="product-price">{{product.price | currency:'VND':'':'1.0-0'}} đ</div>
+                  <button class="thembtn" (click)="navigateToProductDetail(product)">
+                    <i class="pi pi-shopping-cart"></i> Thêm vào giỏ
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+        
+        <!-- Nút "Xem toàn bộ sản phẩm" -->
+        <div class="view-all-button-container" *ngIf="getProductsByCategory(category.categoryId || '').length > 8">
+          <p-button 
+            label="Xem toàn bộ sản phẩm" 
+            styleClass="p-button-outlined p-button-sm view-all-button"
+            (onClick)="viewAllProducts(category)"></p-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chi tiết sản phẩm (giữ nguyên) -->
+<p-dialog 
+    [(visible)]="productDialog" 
+    [modal]="true" 
+    [style]="{width: '90%', maxWidth: '768px'}" 
+    [draggable]="false" 
+    [resizable]="false"
+    [closeOnEscape]="true"
+    [dismissableMask]="true">
+    <!-- Dialog content (giữ nguyên) -->
+    <ng-template pTemplate="header" *ngIf="selectedProduct">
+        <span class="text-xl font-medium">{{selectedProduct.name}}</span>
+    </ng-template>
+    
+    <ng-template pTemplate="content" *ngIf="selectedProduct">
+        <div class="grid">
+            <div class="col-12 md:col-6">
+                <img [src]="getProductImage(selectedProduct)" [alt]="selectedProduct.name" class="w-full border-round shadow-1">
+                
+                <!-- Gallery thumbnails if multiple images -->
+                <div *ngIf="selectedProduct.imageUrls && selectedProduct.imageUrls.length > 1" class="flex gap-2 overflow-x-auto mt-3">
+                    <div *ngFor="let imgUrl of selectedProduct.imageUrls" class="cursor-pointer">
+                        <img [src]="imgUrl" [alt]="selectedProduct.name" class="border-round shadow-1" style="width: 80px; height: 80px; object-fit: cover;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 md:col-6">
+                <div class="mb-3">
+                    <p-tag 
+                        [value]="getInventoryStatus(selectedProduct)" 
+                        [severity]="getSeverity(selectedProduct)"
+                        styleClass="mr-2"></p-tag>
+                    <span class="text-600">Danh mục: {{selectedProduct.categoryName}}</span>
+                </div>
+                
+                <h3 class="text-2xl font-bold text-primary mb-3">{{selectedProduct.price | currency:'VND':'':'1.0-0'}} đ</h3>
+                
+                <!-- Hiển thị rating trong dialog detail -->
+                <div class="mb-3" *ngIf="selectedProduct.averageRating">
+                    <p-rating [ngModel]="selectedProduct.averageRating" [readonly]="true" cancel="false"></p-rating>
+                    <span class="ml-2">({{selectedProduct.totalReviews || 0}} đánh giá)</span>
+                </div>
+                
+                <p class="mb-4">{{selectedProduct.description}}</p>
+                
+                <div class="flex align-items-center mb-4">
+                    <span class="font-medium mr-3">Số lượng:</span>
+                    <span class="font-bold">{{selectedProduct.stock}}</span>
+                </div>
+                
+                <button class="thembtn">
+                    <i class="pi pi-shopping-cart"></i> Thêm vào giỏ hàng
+                </button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>
+
+<app-footer></app-footer>

@@ -1,0 +1,156 @@
+.checkout-container {
+  background-color: #f6f6f6;
+  min-height: 100vh;
+}
+
+.checkout-container .header {
+  background-color: white;
+  padding: 12px 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+}
+
+.checkout-container .header h2 {
+  color: #8B4513;
+  font-size: 1.5rem;
+}
+
+.checkout-container .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+:host ::ng-deep .p-card {
+  border-radius: 8px;
+}
+
+:host ::ng-deep .p-card .p-card-header {
+  padding: 0;
+}
+
+:host ::ng-deep .p-card-body {
+  padding: 1rem;
+}
+
+:host ::ng-deep .selected-address {
+  border: 1px solid #8B4513;
+  background-color: #fff9f8;
+  border-radius: 8px;
+}
+
+:host ::ng-deep .address-list .address-item {
+  border: 1px solid #ddd;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+:host ::ng-deep .address-list .address-item:hover {
+  background-color: #f8f9fa;
+}
+
+:host ::ng-deep .address-list .address-item.selected {
+  border-color: #8B4513;
+  background-color: #fff9f8;
+}
+
+:host ::ng-deep .address-list .badge {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  border-radius: 0.25rem;
+}
+
+:host ::ng-deep .address-list .bg-primary {
+  background-color: #8B4513;
+}
+
+:host ::ng-deep .payment-methods .payment-method-item {
+  border: 1px solid #ddd;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+:host ::ng-deep .payment-methods .payment-method-item:hover {
+  background-color: #f8f9fa;
+}
+
+:host ::ng-deep .payment-methods .payment-method-item.selected {
+  border-color: #8B4513;
+  background-color: #fff9f8;
+}
+
+:host ::ng-deep .payment-methods .payment-method-detail {
+  display: none;
+}
+
+:host ::ng-deep .payment-methods .d-block {
+  display: block;
+}
+
+:host ::ng-deep .text-danger {
+  color: #8B4513;
+}
+
+:host ::ng-deep .text-primary {
+  color: #8B4513;
+}
+
+:host ::ng-deep .bg-primary-50 {
+  background-color: #fff9f8;
+}
+
+/* Cập nhật tất cả các nút thành màu #8B4513 */
+:host ::ng-deep .coffee-button.p-button {
+  background-color: #8B4513;
+  border-color: #8B4513;
+  color: #ffffff;
+}
+
+:host ::ng-deep .coffee-button.p-button:hover,
+:host ::ng-deep .coffee-button.p-button:focus {
+  background-color: #6b340f;
+  border-color: #6b340f;
+}
+
+:host ::ng-deep .coffee-button.p-button:active {
+  background-color: #5a2b0a;
+  border-color: #5a2b0a;
+}
+
+:host ::ng-deep .coffee-text-button.p-button.p-button-text {
+  color: #8B4513;
+}
+
+:host ::ng-deep .coffee-text-button.p-button.p-button-text:hover,
+:host ::ng-deep .coffee-text-button.p-button.p-button-text:focus {
+  background-color: rgba(139, 69, 19, 0.04);
+}
+
+:host ::ng-deep .coffee-text-button.p-button.p-button-text:active {
+  background-color: rgba(139, 69, 19, 0.12);
+}
+
+:host ::ng-deep .p-dialog .p-dialog-header {
+  background-color: #fff9f8;
+  color: #8B4513;
+}
+
+:host ::ng-deep .p-dialog .p-dialog-footer {
+  padding: 1rem;
+  border-top: 1px solid #dee2e6;
+}
+
+/* Thay đổi màu RadioButton */
+:host ::ng-deep .p-radiobutton .p-radiobutton-box.p-highlight {
+  border-color: #8B4513;
+  background: #8B4513;
+}
+
+:host ::ng-deep .p-radiobutton .p-radiobutton-box.p-highlight:not(.p-disabled):hover {
+  border-color: #8B4513;
+  background: #8B4513;
+}
+
+:host ::ng-deep .badge.bg-primary {
+  background-color: #8B4513 !important;
+}

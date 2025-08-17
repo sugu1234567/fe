@@ -1,0 +1,159 @@
+<div class="header">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="container">
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="icon-circle"><i class="pi pi-phone"></i></div>
+          <div class="contact-text">
+            <div>Hotline CSKH</div>
+            <div class="highlight">085 541 28229</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="icon-circle"><i class="pi pi-envelope"></i></div>
+          <div class="contact-text">
+            <div>Email</div>
+            <div>ngovannamgmail.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="logo">
+        <a href="/homes">
+          <img src="https://phongthuyvantai.com/pic/banner/Untitled_638689222120780437.png" alt="Phong Thủy Vạn Tài">
+        </a>
+      </div>
+
+      <div class="search-container">
+        <div class="search-box" [class.loading]="isSearching()">
+          <input 
+            #searchInput
+            type="text" 
+            pInputText 
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+            placeholder="Từ khóa tìm kiếm" 
+            (keyup)="handleSearchKeyUp($event)"
+            (focus)="onSearchFocus()"
+            (blur)="onSearchBlur()"
+            autocomplete="off" />
+          
+          @if (searchTerm()) {
+            <button 
+              class="search-clear"
+              type="button"
+              (click)="clearSearch()">
+              <i class="pi pi-times"></i>
+            </button>
+          }
+          
+          <button 
+            pButton 
+            type="button" 
+            icon="pi pi-search" 
+            class="search-button" 
+            (click)="searchProducts()">
+          </button>
+
+          @if (isSearching()) {
+            <div class="search-loading">
+              <i class="pi pi-spinner pi-spin"></i>
+            </div>
+          }
+        </div>
+
+        <!-- Search Dropdown -->
+        @if (showSearchDropdown()) {
+          <div class="search-dropdown" (click)="$event.stopPropagation()">
+            <div class="search-dropdown-header">
+              <span>Kết quả tìm kiếm</span>
+              <button class="close-dropdown" (click)="hideSearchDropdown()">
+                <i class="pi pi-times"></i>
+              </button>
+            </div>
+            
+            <div class="search-results">
+              @for (product of searchResults(); track trackByProductId($index, product); let i = $index) {
+                <div 
+                  class="search-result-item"
+                  [class.selected]="isItemSelected(i)"
+                  (click)="selectProduct(product)">
+                  
+                  <div class="product-image">
+                    <img [src]="getProductImage(product)" [alt]="product.name" />
+                  </div>
+                  
+                  <div class="product-info">
+                    <div class="product-name">{{ product.name }}</div>
+                    <div class="product-price">{{ formatPrice(product.price || 0) }}</div>
+                    @if (product.categoryName) {
+                      <div class="product-category">
+                        <i class="pi pi-tag"></i>
+                        <span>{{ product.categoryName }}</span>
+                      </div>
+                    }
+                    @if (product.averageRating) {
+                      <div class="product-rating">
+                        <i class="pi pi-star-fill"></i>
+                        <span>{{ product.averageRating }}</span>
+                        @if (product.totalReviews) {
+                          <span class="review-count">({{ product.totalReviews }})</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (searchResults().length === 0 && !isSearching() && searchTerm().trim()) {
+              <div class="no-results">
+                <i class="pi pi-search"></i>
+                <span>Không tìm thấy sản phẩm nào</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation menu -->
+  <div class="nav-menu">
+    <div class="container"> 
+      <ul class="menu-list">
+        <li class="menu-item category" (click)="toggleCategories($event)">
+          <i class="pi pi-bars"></i>
+          <span>DANH MỤC SẢN PHẨM</span>
+          @if (showCategories()) {
+            <div class="category-dropdown">
+              <ul>
+                @for (category of categories(); track category.categoryId) {
+                  <li>
+                    <a [routerLink]="['/product']" [queryParams]="{categoryName: category.name}">{{ category.name }}</a>
+                  </li>
+                } @empty {
+                  <li>Đang tải danh mục...</li>
+                }
+              </ul>
+            </div>
+          }
+        </li>
+        <li class="menu-item"><a routerLink="/homes">Trang chủ</a></li>
+        <li class="menu-item"><a href="#">Giới thiệu</a></li>
+        <li class="menu-item"><a routerLink="/product">Sản phẩm</a></li>
+        <li class="menu-item"><a href="#">Kiến thức phong thủy</a></li>
+        <li class="menu-item cart">
+          <a routerLink="/cart"><i class="pi pi-shopping-cart"></i><span>Giỏ hàng</span></a>
+        </li>
+        <li class="menu-item user">
+          <button type="button" class="user-button" (click)="toggleMenu($event)">
+            <i class="pi pi-user"></i>
+          </button>
+          <p-menu #menu [model]="items" [popup]="true" appendTo="body"></p-menu>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

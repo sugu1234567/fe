@@ -1,0 +1,512 @@
+<app-header></app-header>
+<div class="profile-container">
+  <p-toast></p-toast>
+  <p-confirmDialog></p-confirmDialog>
+
+  <p-card styleClass="profile-card">
+    <ng-template pTemplate="header">
+      <div class="profile-header">
+        <h2>Trang cá nhân</h2>
+      </div>
+    </ng-template>
+
+    <div class="tab-buttons">
+      <p-button 
+        label="Thông tin cá nhân" 
+        [outlined]="activeSection !== 'profile'" 
+        (onClick)="changeSection('profile')" 
+        styleClass="mr-2">
+      </p-button>
+      <p-button 
+        label="Đổi mật khẩu" 
+        [outlined]="activeSection !== 'changePassword'" 
+        (onClick)="changeSection('changePassword')" 
+        styleClass="ml-2">
+      </p-button>
+      <p-button 
+        label="Đơn hàng của tôi" 
+        [outlined]="activeSection !== 'orders'" 
+        (onClick)="changeSection('orders')" 
+        styleClass="ml-2">
+      </p-button>
+      <p-button 
+        label="Địa chỉ nhận hàng" 
+        [outlined]="activeSection !== 'addresses'" 
+        (onClick)="changeSection('addresses')" 
+        styleClass="ml-2">
+      </p-button>
+    </div>
+
+    <p-divider></p-divider>
+
+    <!-- Phần hiển thị thông tin cá nhân -->
+    <div *ngIf="activeSection === 'profile'" class="profile-section">
+      <div *ngIf="isLoading" class="loading-container">
+        <p>Đang tải thông tin...</p>
+      </div>
+
+      <div *ngIf="!isLoading" class="profile-info">
+        <div class="profile-avatar">
+          <img [src]="userInfo.avatarUrl || '/assets/images/default-avatar.png'" alt="Avatar">
+        </div>
+
+        <div class="info-list">
+          <div class="info-item">
+            <div class="label">Họ và tên:</div>
+            <div class="value">{{ userInfo.fullName || 'Chưa cập nhật' }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="label">Email:</div>
+            <div class="value">{{ userInfo.email || 'Chưa cập nhật' }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="label">Số điện thoại:</div>
+            <div class="value">{{ userInfo.phone || 'Chưa cập nhật' }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="label">Giới tính:</div>
+            <div class="value">{{ userInfo.gender === 'MALE' ? 'Nam' : (userInfo.gender === 'FEMALE' ? 'Nữ' : 'Khác') }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="label">Ngày sinh:</div>
+            <div class="value">{{ userInfo.dob || 'Chưa cập nhật' }}</div>
+          </div>
+
+          <div class="info-item">
+            <div class="label">Vai trò:</div>
+            <div class="value">{{ userInfo.role === 'ADMIN' ? 'Quản trị viên' : 'Khách hàng' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phần đổi mật khẩu -->
+    <div *ngIf="activeSection === 'changePassword'" class="password-section">
+      <p-panel header="Đổi mật khẩu">
+        <form (ngSubmit)="changePassword()">
+          <div class="form-group">
+            <label for="currentPassword">Mật khẩu hiện tại</label>
+            <span class="p-input-icon-right">
+              <input 
+                type="password" 
+                pInputText 
+                id="currentPassword" 
+                [(ngModel)]="passwordForm.currentPassword" 
+                name="currentPassword" 
+                required>
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="newPassword">Mật khẩu mới</label>
+            <span class="p-input-icon-right">
+              <input 
+                type="password" 
+                pInputText 
+                id="newPassword" 
+                [(ngModel)]="passwordForm.newPassword" 
+                name="newPassword" 
+                required>
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Xác nhận mật khẩu mới</label>
+            <span class="p-input-icon-right">
+              <input 
+                type="password" 
+                pInputText 
+                id="confirmPassword" 
+                [(ngModel)]="passwordForm.confirmPassword" 
+                name="confirmPassword" 
+                required>
+            </span>
+          </div>
+
+          <div class="button-container">
+            <p-button 
+              type="submit" 
+              label="Đổi mật khẩu" 
+              styleClass="p-button-success">
+            </p-button>
+            <p-button 
+              type="button" 
+              label="Hủy" 
+              styleClass="p-button-outlined p-button-secondary ml-2"
+              (onClick)="changeSection('profile')">
+            </p-button>
+          </div>
+        </form>
+      </p-panel>
+    </div>
+
+    <!-- Phần đơn hàng của tôi -->
+    <div *ngIf="activeSection === 'orders'" class="orders-section">
+      <h3>Đơn hàng của tôi</h3>
+      
+      <div *ngIf="loadingOrders" class="loading-container">
+        <p>Đang tải danh sách đơn hàng...</p>
+      </div>
+
+      <div *ngIf="!loadingOrders && orders.length === 0" class="empty-state">
+        <p>Bạn chưa có đơn hàng nào.</p>
+      </div>
+
+      <div *ngIf="!loadingOrders && orders.length > 0" class="orders-table">
+        <p-table [value]="orders" [responsive]="true" styleClass="p-datatable-striped" [rows]="5" [paginator]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Mã đơn hàng</th>
+              <th>Ngày đặt</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-order>
+            <tr>
+              <td>{{ order.orderId }}</td>
+              <td>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ order.totalPrice | currency:'VND':'symbol':'1.0-0' }}</td>
+              <td>
+                <span [ngClass]="'status-badge status-' + order.status.toLowerCase()">
+                  {{ getStatusLabel(order.status) }}
+                </span>
+              </td>
+              <td>
+                <div class="order-actions">
+                  <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-text p-button-info" 
+                    (onClick)="viewOrderDetails(order)" pTooltip="Xem chi tiết"></p-button>
+                  <p-button *ngIf="order.status === 'PENDING'" icon="pi pi-times" 
+                    styleClass="p-button-rounded p-button-text p-button-danger" 
+                    (onClick)="cancelOrder(order)" pTooltip="Hủy đơn"></p-button>
+                  <p-button *ngIf="order.status === 'COMPLETED'" icon="pi pi-star" 
+                    styleClass="p-button-rounded p-button-text p-button-warning" 
+                    (onClick)="viewOrderDetails(order)" pTooltip="Đánh giá"></p-button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Dialog hiển thị chi tiết đơn hàng -->
+      <p-dialog header="Chi tiết đơn hàng" [(visible)]="showOrderDetails" [modal]="true" [style]="{width: '90%', maxWidth: '800px'}" [draggable]="false" [resizable]="false">
+        <div *ngIf="selectedOrder" class="order-details">
+          <div class="order-info">
+            <h4>Thông tin đơn hàng</h4>
+            <div class="info-row">
+              <span class="label">Mã đơn hàng:</span>
+              <span class="value">{{ selectedOrder.orderId }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Ngày đặt:</span>
+              <span class="value">{{ selectedOrder.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Trạng thái:</span>
+              <span class="value status-badge" [ngClass]="'status-' + selectedOrder.status.toLowerCase()">
+                {{ getStatusLabel(selectedOrder.status) }}
+              </span>
+            </div>
+            <div class="info-row">
+              <span class="label">Phương thức thanh toán:</span>
+              <span class="value">{{ selectedOrder.paymentMethod === 'COD' ? 'Thanh toán khi nhận hàng' : 'Thanh toán online' }}</span>
+            </div>
+          </div>
+
+          <div class="shipping-info">
+            <h4>Thông tin giao hàng</h4>
+            <div class="info-row">
+              <span class="label">Người nhận:</span>
+              <span class="value">{{ selectedOrder.fullName }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Số điện thoại:</span>
+              <span class="value">{{ selectedOrder.phoneNumber }}</span>
+            </div>
+            <div class="info-row">
+              <span class="label">Địa chỉ:</span>
+              <span class="value">{{ selectedOrder.shippingAddress }}</span>
+            </div>
+            <div class="info-row" *ngIf="selectedOrder.note">
+              <span class="label">Ghi chú:</span>
+              <span class="value">{{ selectedOrder.note }}</span>
+            </div>
+          </div>
+
+          <h4>Sản phẩm</h4>
+          <p-table [value]="orderDetails" styleClass="p-datatable-sm">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Đơn giá</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+                <th *ngIf="selectedOrder.status === 'COMPLETED'">Đánh giá</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-detail>
+              <tr>
+                <td>{{ detail.productName }}</td>
+                <td>{{ detail.price | currency:'VND':'symbol':'1.0-0' }}</td>
+                <td>{{ detail.quantity }}</td>
+                <td>{{ detail.total | currency:'VND':'symbol':'1.0-0' }}</td>
+                <td *ngIf="selectedOrder.status === 'COMPLETED'">
+                  <p-button icon="pi pi-star-fill" 
+                    styleClass="p-button-sm p-button-warning p-button-text" 
+                    (onClick)="openReviewDialog(detail)" 
+                    label="Đánh giá">
+                  </p-button>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="footer">
+              <tr>
+                <td colspan="3" class="text-right font-bold">Tổng cộng:</td>
+                <td class="font-bold">{{ selectedOrder.totalPrice | currency:'VND':'symbol':'1.0-0' }}</td>
+                <td *ngIf="selectedOrder.status === 'COMPLETED'"></td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        
+        <ng-template pTemplate="footer">
+          <p-button label="Đóng" (onClick)="showOrderDetails=false" styleClass="p-button-text"></p-button>
+          <p-button *ngIf="selectedOrder && selectedOrder.status === 'PENDING'" label="Hủy đơn hàng" 
+            (onClick)="cancelOrder(selectedOrder)" styleClass="p-button-danger"></p-button>
+        </ng-template>
+      </p-dialog>
+      
+      <!-- Dialog đánh giá sản phẩm -->
+      <p-dialog 
+        [(visible)]="showReviewDialog" 
+        header="Đánh giá sản phẩm" 
+        [modal]="true" 
+        [style]="{width: '450px'}" 
+        [draggable]="false" 
+        [resizable]="false">
+        <div class="review-form" *ngIf="selectedProductForReview">
+          <h4>{{ selectedProductForReview.productName }}</h4>
+          
+          <div class="form-group">
+            <label for="rating">Đánh giá của bạn <span class="required">*</span></label>
+            <div class="rating-container">
+              <p-rating [(ngModel)]="reviewForm.rating" [stars]="5" cancelable="false"></p-rating>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="comment">Nhận xét</label>
+            <textarea 
+              pInputTextarea 
+              id="comment" 
+              [(ngModel)]="reviewForm.comment"
+              class="w-full"
+              rows="4"
+              placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm...">
+            </textarea>
+          </div>
+        </div>
+        
+        <ng-template pTemplate="footer">
+          <p-button label="Hủy" (onClick)="showReviewDialog=false" styleClass="p-button-text"></p-button>
+          <p-button label="Gửi đánh giá" (onClick)="submitReview()" styleClass="p-button-success"></p-button>
+        </ng-template>
+      </p-dialog>
+    </div>
+
+    <!-- Phần địa chỉ nhận hàng -->
+<div *ngIf="activeSection === 'addresses'" class="addresses-section">
+  <h3>Địa chỉ nhận hàng</h3>
+  
+  <div *ngIf="loadingAddresses" class="loading-container">
+    <p>Đang tải danh sách địa chỉ...</p>
+  </div>
+
+  <div *ngIf="!loadingAddresses && addresses.length === 0" class="empty-state">
+    <p>Bạn chưa có địa chỉ nào.</p>
+    <p-button 
+      label="Thêm địa chỉ mới" 
+      icon="pi pi-plus" 
+      (onClick)="openAddressDialog(false)" 
+      styleClass="p-button-outlined mt-3">
+    </p-button>
+  </div>
+
+  <div *ngIf="!loadingAddresses && addresses.length > 0" class="addresses-list">
+    <div class="mb-3">
+      <p-button 
+        label="Thêm địa chỉ mới" 
+        icon="pi pi-plus" 
+        (onClick)="openAddressDialog(false)" 
+        styleClass="p-button-outlined">
+      </p-button>
+    </div>
+
+    <div class="grid">
+      <div *ngFor="let address of addresses" class="col-12 md:col-6 lg:col-4 mb-3">
+        <div class="address-card p-3 border-round border-1 surface-border">
+          <div class="address-header mb-2 flex align-items-center justify-content-between">
+            <div class="font-bold">{{ address.fullName }}</div>
+            <div>
+              <span *ngIf="address.default" class="default-badge mr-2 p-1 border-round text-xs bg-primary text-white">Mặc định</span>
+            </div>
+          </div>
+          
+          <div class="address-content mb-3">
+            <div class="mb-2">
+              <span class="font-semibold">Điện thoại:</span> {{ address.phoneNumber }}
+            </div>
+            <div class="mb-2">
+              <span class="font-semibold">Địa chỉ:</span> {{ address.address }}
+            </div>
+          </div>
+          
+          <div class="address-actions flex justify-content-end">
+            <p-button 
+              icon="pi pi-pencil" 
+              (onClick)="openAddressDialog(true, address)" 
+              styleClass="p-button-text p-button-sm mr-2" 
+              pTooltip="Sửa địa chỉ">
+            </p-button>
+            <p-button 
+              icon="pi pi-trash" 
+              (onClick)="deleteAddress(address)" 
+              styleClass="p-button-text p-button-danger p-button-sm mr-2" 
+              pTooltip="Xóa địa chỉ">
+            </p-button>
+            <p-button 
+              *ngIf="!address.default" 
+              icon="pi pi-check" 
+              (onClick)="setDefaultAddress(address)" 
+              styleClass="p-button-text p-button-success p-button-sm" 
+              pTooltip="Đặt làm mặc định">
+            </p-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog thêm/sửa địa chỉ -->
+  <p-dialog 
+    [(visible)]="showAddressDialog" 
+    [header]="editingAddress ? 'Sửa địa chỉ' : 'Thêm địa chỉ mới'" 
+    [modal]="true" 
+    [style]="{width: '500px'}" 
+    [draggable]="false" 
+    [resizable]="false">
+    <div class="address-form">
+      <div class="form-group mb-3">
+        <label for="fullName" class="block mb-1">Họ và tên <span class="text-danger">*</span></label>
+        <input 
+          id="fullName" 
+          type="text" 
+          pInputText 
+          [(ngModel)]="addressForm.fullName" 
+          class="w-full"
+          placeholder="Nhập họ và tên">
+      </div>
+      
+      <div class="form-group mb-3">
+        <label for="phone" class="block mb-1">Số điện thoại <span class="text-danger">*</span></label>
+        <input 
+          id="phone" 
+          type="text" 
+          pInputText 
+          [(ngModel)]="addressForm.phone" 
+          class="w-full"
+          placeholder="Nhập số điện thoại">
+      </div>
+
+      <!-- Dropdown chọn Tỉnh/Thành phố -->
+      <div class="form-group mb-3">
+        <label for="province" class="block mb-1">Tỉnh/Thành phố <span class="text-danger">*</span></label>
+        <p-dropdown 
+          [options]="provinces" 
+          [(ngModel)]="addressForm.province"
+          optionLabel="name" 
+          optionValue="code"
+          placeholder="Chọn tỉnh/thành phố"
+          [loading]="loadingProvinces"
+          (onChange)="onProvinceChangeAsync($event.value)"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Dropdown chọn Quận/Huyện -->
+      <div class="form-group mb-3">
+        <label for="district" class="block mb-1">Quận/Huyện <span class="text-danger">*</span></label>
+        <p-dropdown 
+          [options]="districts" 
+          [(ngModel)]="addressForm.district"
+          optionLabel="name" 
+          optionValue="code"
+          placeholder="Chọn quận/huyện"
+          [loading]="loadingDistricts"
+          [disabled]="!addressForm.province || loadingDistricts"
+          (onChange)="onDistrictChangeAsync($event.value)"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Dropdown chọn Phường/Xã -->
+      <div class="form-group mb-3">
+        <label for="ward" class="block mb-1">Phường/Xã <span class="text-danger">*</span></label>
+        <p-dropdown 
+          [options]="wards" 
+          [(ngModel)]="addressForm.ward"
+          optionLabel="name" 
+          optionValue="code"
+          placeholder="Chọn phường/xã"
+          [loading]="loadingWards"
+          [disabled]="!addressForm.district || loadingWards"
+          (onChange)="onWardChange($event.value)"
+          class="w-full">
+        </p-dropdown>
+      </div>
+      
+      <div class="form-group mb-3">
+        <label for="street" class="block mb-1">Số nhà, đường <span class="text-danger">*</span></label>
+        <textarea 
+          id="street" 
+          pInputTextarea 
+          [(ngModel)]="addressForm.street" 
+          class="w-full" 
+          rows="3"
+          placeholder="Nhập số nhà, tên đường cụ thể">
+        </textarea>
+      </div>
+      
+      <div class="form-group mb-3">
+        <p-checkbox 
+          [(ngModel)]="addressForm.default" 
+          [binary]="true" 
+          inputId="default" 
+          label="Đặt làm địa chỉ mặc định">
+        </p-checkbox>
+      </div>
+    </div>
+    
+    <ng-template pTemplate="footer">
+      <p-button 
+        label="Hủy" 
+        (onClick)="showAddressDialog=false" 
+        styleClass="p-button-text">
+      </p-button>
+      <p-button 
+        label="Lưu" 
+        (onClick)="saveAddress()" 
+        styleClass="p-button-success">
+      </p-button>
+    </ng-template>
+  </p-dialog>
+</div>
+  </p-card>
+</div>
+<app-footer></app-footer>

@@ -1,0 +1,129 @@
+.cart-container {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  .cart-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+  }
+  
+  .cart-empty {
+    text-align: center;
+    padding: 3rem 0;
+    
+    p {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+      color: #666;
+    }
+  }
+  
+  .cart-items {
+    margin-bottom: 2rem;
+    
+    .product-info {
+      display: flex;
+      align-items: center;
+      
+      .product-image {
+        width: 70px;
+        height: 70px;
+        margin-right: 1rem;
+        
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          border-radius: 4px;
+        }
+      }
+      
+      .product-name {
+        a {
+          color: #333;
+          text-decoration: none;
+          font-weight: 500;
+          
+          &:hover {
+            text-decoration: underline;
+            color: #4a90e2;
+          }
+        }
+      }
+    }
+    
+    .quantity-selector {
+      display: flex;
+      align-items: center;
+      
+      .quantity-input {
+        width: 50px;
+        text-align: center;
+        margin: 0 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 0.5rem;
+      }
+    }
+  }
+  
+  .cart-summary {
+    .summary-card {
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #eee;
+        
+        &.total {
+          font-weight: 600;
+          font-size: 1.1rem;
+          color: #333;
+          border-bottom: none;
+        }
+      }
+    }
+    
+    .checkout-actions {
+      display: flex;
+      justify-content: space-between;
+      
+      button {
+        min-width: 150px;
+      }
+    }
+  }
+  
+  .loading-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 0;
+    
+    p {
+      margin-top: 1rem;
+      color: #666;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .cart-container {
+      padding: 1rem;
+    }
+    
+    .cart-summary {
+      .checkout-actions {
+        flex-direction: column;
+        gap: 1rem;
+        
+        button {
+          width: 100%;
+        }
+      }
+    }
+  }

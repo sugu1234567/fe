@@ -1,0 +1,66 @@
+<div class="filter-container">
+    <h3>Bộ lọc sản phẩm</h3>
+    
+    <form [formGroup]="filterForm">
+      <!-- Tìm kiếm theo tên -->
+      <div class="form-group">
+        <label for="name">Tên sản phẩm</label>
+        <input id="name" type="text" formControlName="name" class="form-control" placeholder="Nhập tên sản phẩm...">
+      </div>
+      
+      <!-- Lọc theo danh mục (cố định) -->
+      <div class="form-group">
+        <label>Danh mục sản phẩm</label>
+        <div class="category-options">
+          <div *ngFor="let category of categories" class="radio-item">
+            <input type="radio" 
+                   [id]="'cat-' + category.id" 
+                   [value]="category.name" 
+                   formControlName="categoryName">
+            <label [for]="'cat-' + category.id">{{category.name}}</label>
+          </div>
+          <!-- Tùy chọn bỏ chọn -->
+          <div class="radio-item">
+            <input type="radio" 
+                   id="cat-none" 
+                   [value]="" 
+                   formControlName="categoryName">
+            <label for="cat-none">Tất cả danh mục</label>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Lọc theo giá -->
+      <div class="form-group">
+        <label for="minPrice">Giá tối thiểu</label>
+        <input id="minPrice" type="number" formControlName="minPrice" class="form-control" placeholder="Giá tối thiểu">
+      </div>
+      
+      <!-- Lọc theo đánh giá -->
+      <div class="form-group">
+        <label>Đánh giá</label>
+        <div class="rating-options">
+          <div *ngFor="let star of ratings" class="radio-item">
+            <input type="radio" 
+                   [id]="'rating-' + star" 
+                   [value]="star" 
+                   formControlName="rating">
+            <label [for]="'rating-' + star">
+              <span *ngFor="let i of [].constructor(star)">⭐</span>
+              trở lên
+            </label>
+          </div>
+          <!-- Tùy chọn bỏ chọn -->
+          <div class="radio-item">
+            <input type="radio" 
+                   id="rating-none" 
+                   [value]="null" 
+                   formControlName="rating">
+            <label for="rating-none">Tất cả đánh giá</label>
+          </div>
+        </div>
+      </div>
+      
+      <button type="button" class="btn btn-secondary" (click)="resetFilters()">Xóa bộ lọc</button>
+    </form>
+  </div>

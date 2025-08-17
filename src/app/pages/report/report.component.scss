@@ -1,0 +1,126 @@
+.stat-card {
+    display: flex;
+    padding: 1.5rem;
+    border-radius: 8px;
+    color: white;
+    margin-bottom: 1rem;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-3px);
+  }
+  
+  .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    font-size: 2rem;
+  }
+  
+  .stat-content {
+    flex: 1;
+    padding-left: 1rem;
+  }
+  
+  .stat-title {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+  }
+  
+  .stat-value {
+    font-size: 1.8rem;
+    font-weight: bold;
+  }
+  
+  .bg-primary {
+    background: linear-gradient(135deg, #42A5F5 0%, #2196F3 100%);
+  }
+  
+  .bg-success {
+    background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 100%);
+  }
+  
+  .bg-info {
+    background: linear-gradient(135deg, #26C6DA 0%, #00BCD4 100%);
+  }
+  
+  .bg-warning {
+    background: linear-gradient(135deg, #FFCA28 0%, #FFC107 100%);
+  }
+  
+  .text-right {
+    text-align: right;
+  }
+  
+  .category-stats {
+    height: 300px;
+    overflow-y: auto;
+    padding-right: 10px;
+  }
+  
+  .category-item {
+    background-color: #f8f9fa;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  
+  .category-item:hover {
+    background-color: #e9ecef;
+  }
+  
+  .category-progress {
+    position: absolute;
+    height: 100%;
+    left: 0;
+    bottom: 0;
+    background-color: rgba(33, 150, 243, 0.1);
+    z-index: 0;
+  }
+  
+  .category-name, .category-values {
+    position: relative;
+    z-index: 1;
+  }
+  
+  .product-category {
+    font-size: 0.85rem;
+    background-color: #f1f1f1;
+    color: #555;
+  }
+  
+  .percentage-bar {
+    height: 0.5rem;
+    background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+    border-radius: 10px;
+    max-width: 80%;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #ccc; 
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #999; 
+  }
+
+  .col-12.md\:col-3.flex.align-items-end {
+  align-items: flex-start !important;
+  padding-top: 1rem !important;
+}

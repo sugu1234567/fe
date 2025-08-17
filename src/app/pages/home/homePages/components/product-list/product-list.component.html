@@ -1,0 +1,90 @@
+<div class="product-list-container">
+  <h1 class="page-title">Danh sách sản phẩm</h1>
+  
+  <!-- Toast for messages -->
+  <p-toast position="top-right"></p-toast>
+  
+  <div class="product-list">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+      <div class="skeleton-grid">
+        <div *ngFor="let i of [1,2,3,4,5,6,7,8]" class="skeleton-card">
+          <p-skeleton height="200px" styleClass="mb-2"></p-skeleton>
+          <p-skeleton width="60%" height="24px" styleClass="mb-2"></p-skeleton>
+          <p-skeleton width="40%" height="20px" styleClass="mb-2"></p-skeleton>
+          <p-skeleton width="80%" height="36px"></p-skeleton>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Products State -->
+    <div *ngIf="!loading && products.length === 0" class="no-products">
+      <i class="pi pi-shopping-bag" style="font-size: 3rem;"></i>
+      <h3>Không có sản phẩm nào</h3>
+      <p>Hiện tại không có sản phẩm nào trong danh mục. Vui lòng quay lại sau.</p>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid" *ngIf="!loading && products.length > 0">
+      <div *ngFor="let product of products" class="product-card" (click)="viewProductDetail(product.productId)">
+        <div class="image-container">
+          <img 
+            [src]="product.imageUrls?.[0] || 'assets/images/product-placeholder.jpg'" 
+            [alt]="product.name" 
+            class="product-image"
+          />
+          <div class="hover-overlay">
+            <span class="view-details">Xem chi tiết</span>
+          </div>
+        </div>
+
+        <div class="product-info">
+          <h3 class="product-name">{{ product.name }}</h3>
+          <p class="product-price">{{ formatCurrency(product.price) }}</p>
+          <button 
+            pButton 
+            pRipple 
+            label="Thêm vào giỏ" 
+            icon="pi pi-shopping-cart" 
+            class="p-button-raised add-to-cart-btn"
+            (click)="addToCart($event, product.productId); $event.stopPropagation();"            >
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="!loading && totalPages > 1">
+      <button 
+        pButton 
+        pRipple 
+        icon="pi pi-angle-left" 
+        [disabled]="page === 0"
+        (click)="loadPage(page - 1)"
+        class="p-button-outlined p-button-rounded">
+      </button>
+      
+      <div class="page-numbers">
+        <button 
+          *ngFor="let p of pagesArray" 
+          pButton 
+          pRipple 
+          [class.p-button-primary]="p === page"
+          [class.p-button-outlined]="p !== page"
+          class="p-button-rounded"
+          (click)="loadPage(p)">
+          {{ p + 1 }}
+        </button>
+      </div>
+      
+      <button 
+        pButton 
+        pRipple 
+        icon="pi pi-angle-right" 
+        [disabled]="page === totalPages - 1"
+        (click)="loadPage(page + 1)"
+        class="p-button-outlined p-button-rounded">
+      </button>
+    </div>
+  </div>
+</div>

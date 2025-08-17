@@ -1,0 +1,25 @@
+<div class="banner-container">
+  <div class="banner-slider">
+    <ng-container *ngFor="let slide of slides; let i = index">
+      <div class="banner-slide" [ngClass]="{'active': i === currentSlide}">
+        <img [src]="slide" alt="Banner Image {{i+1}}" />
+      </div>
+    </ng-container>
+    
+    <!-- Nút chuyển slide -->
+    <button class="prev-btn" (click)="prevSlide()" aria-label="Previous slide">
+      <span>&#10094;</span>
+    </button>
+    <button class="next-btn" (click)="nextSlide()" aria-label="Next slide">
+      <span>&#10095;</span>
+    </button>
+    
+    <!-- Điểm chỉ báo slide -->
+    <div class="slide-indicators">
+      <span *ngFor="let slide of slides; let i = index" 
+        [ngClass]="{'active': i === currentSlide}"
+        (click)="goToSlide(i)">
+      </span>
+    </div>
+  </div>
+</div>

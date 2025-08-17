@@ -1,0 +1,58 @@
+<app-header></app-header>
+<div class="container mx-auto p-4">
+  <p-toast position="top-right"></p-toast>
+
+  <div class="max-w-3xl mx-auto my-8">
+    <!-- Loading spinner -->
+    <div *ngIf="loading" class="flex flex-col items-center justify-center py-12">
+      <p-progressSpinner [style]="{width: '50px', height: '50px'}"></p-progressSpinner>
+      <p class="mt-4 text-gray-600">Đang xử lý kết quả thanh toán...</p>
+    </div>
+
+    <!-- Result card -->
+    <p-card *ngIf="!loading" styleClass="payment-result-card">
+      <ng-template pTemplate="header">
+        <div class="py-6 flex flex-col items-center border-b">
+          <div *ngIf="success" class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-3">
+            <i class="pi pi-check text-green-500 text-4xl"></i>
+          </div>
+          <div *ngIf="!success" class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-3">
+            <i class="pi pi-times text-red-500 text-4xl"></i>
+          </div>
+          <h2 class="text-2xl font-bold">
+            {{ success ? 'Thanh toán thành công' : 'Thanh toán thất bại' }}
+          </h2>
+        </div>
+      </ng-template>
+
+      <div class="p-4">
+        <div *ngIf="success" class="text-center mb-6">
+          <p class="text-lg mb-2">Cảm ơn bạn đã đặt hàng!</p>
+          <p class="text-gray-600">
+            Đơn hàng của bạn đã được thanh toán thành công và đang được xử lý.
+          </p>
+          <p *ngIf="orderId" class="mt-4 p-2 bg-blue-50 text-blue-800 rounded-md">
+            Mã đơn hàng: <span class="font-bold">{{ orderId }}</span>
+          </p>
+        </div>
+
+        <div *ngIf="!success" class="text-center mb-6">
+          <p class="text-lg mb-2">Giao dịch không thành công</p>
+          <p class="text-gray-600">{{ message }}</p>
+          <p *ngIf="errorCode" class="mt-4 p-2 bg-red-50 text-red-800 rounded-md">
+            Mã lỗi: <span class="font-bold">{{ errorCode }}</span>
+          </p>
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-center gap-4 mt-6">
+          <button pButton type="button" icon="pi pi-home" label="Về trang chủ" 
+            class="p-button-outlined" (click)="navigateToHome()"></button>
+          
+          <button pButton type="button" icon="pi pi-shopping-bag" label="Xem đơn hàng" 
+            class="p-button-primary" (click)="navigateToOrderDetail()"></button>
+        </div>
+      </div>
+    </p-card>
+  </div>
+</div>
+<app-footer></app-footer>

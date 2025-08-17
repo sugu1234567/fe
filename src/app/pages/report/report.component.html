@@ -1,0 +1,346 @@
+<p-toast position="top-right"></p-toast>
+
+<p-toolbar styleClass="mb-4 shadow-2 border-round">
+  <ng-template pTemplate="start">
+    <h2 class="m-0 text-primary font-bold"><i class="pi pi-chart-line mr-2"></i>Báo cáo & Thống kê</h2>
+  </ng-template>
+  <ng-template pTemplate="end">
+    <p-button 
+      label="Xuất báo cáo" 
+      icon="pi pi-file-excel" 
+      styleClass="p-button-success"
+      *ngIf="revenueReport() || topProducts().length > 0"
+      (onClick)="exportReport()"
+      [loading]="exporting()"
+    ></p-button>
+  </ng-template>
+</p-toolbar>
+
+<!-- Filter section -->
+<p-card styleClass="mb-4 shadow-2 border-round">
+  <form [formGroup]="filterForm" (ngSubmit)="loadReports()">
+    <div class="grid">
+      <div class="col-12 md:col-3">
+        <label for="reportType" class="block font-medium mb-2">Loại báo cáo</label>
+        <p-dropdown 
+          id="reportType"
+          formControlName="reportType"
+          [options]="reportTypes"
+          optionLabel="label" 
+          optionValue="value"
+          placeholder="Chọn loại báo cáo"
+          styleClass="w-full"
+          [showClear]="false"
+        ></p-dropdown>
+      </div>
+      <div class="col-12 md:col-3">
+        <label for="startDate" class="block font-medium mb-2">Từ ngày</label>
+        <p-calendar
+          id="startDate"
+          formControlName="startDate"
+          [showIcon]="true"
+          [maxDate]="today"
+          dateFormat="dd/mm/yy"
+          [showButtonBar]="true"
+          styleClass="w-full"
+          placeholder="Chọn ngày bắt đầu"
+        ></p-calendar>
+      </div>
+      <div class="col-12 md:col-3">
+        <label for="endDate" class="block font-medium mb-2">Đến ngày</label>
+        <p-calendar
+          id="endDate"
+          formControlName="endDate"
+          [showIcon]="true"
+          [maxDate]="today"
+          dateFormat="dd/mm/yy"
+          [showButtonBar]="true"
+          styleClass="w-full"
+          placeholder="Chọn ngày kết thúc"
+        ></p-calendar>
+      </div>
+      <div class="col-12 md:col-3 flex align-items-end">
+        <p-button
+          type="submit"
+          label="Tạo báo cáo"
+          icon="pi pi-chart-bar"
+          styleClass="w-full"
+          [loading]="loading()"
+          [disabled]="filterForm.invalid"
+        ></p-button>
+      </div>
+    </div>
+  </form>
+</p-card>
+
+<!-- Loading placeholder -->
+<div class="flex justify-content-center align-items-center" style="min-height: 300px" *ngIf="loading()">
+  <p-progressSpinner strokeWidth="4" animationDuration=".5s"></p-progressSpinner>
+</div>
+
+<!-- Empty state when no data or not searched yet -->
+<p-card *ngIf="!loading() && !revenueReport() && topProducts().length === 0" styleClass="shadow-2 border-round">
+  <div class="flex flex-column align-items-center p-4">
+    <i class="pi pi-chart-bar text-primary" style="font-size: 3rem"></i>
+    <h3>Chưa có dữ liệu báo cáo</h3>
+    <p class="text-center">Vui lòng chọn khoảng thời gian và tạo báo cáo để xem thống kê chi tiết.</p>
+  </div>
+</p-card>
+
+<!-- Tab view for different report sections -->
+<div *ngIf="!loading() && (revenueReport() || topProducts().length > 0)">
+  <p-tabView styleClass="shadow-2 border-round">
+    <!-- Revenue summary tab -->
+    <p-tabPanel header="Tổng quan doanh thu" leftIcon="pi pi-chart-line mr-2">
+      <div class="grid" *ngIf="revenueReport()">
+        <!-- Revenue stats cards -->
+        <div class="col-12 md:col-3">
+          <div class="stat-card bg-primary border-round-xl">
+            <div class="stat-icon">
+              <i class="pi pi-money-bill"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-title">Tổng doanh thu</div>
+              <div class="stat-value">{{ revenueReport()?.totalRevenue | currency:'VND':'symbol':'1.0-0' }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-12 md:col-3">
+          <div class="stat-card bg-success border-round-xl">
+            <div class="stat-icon">
+              <i class="pi pi-shopping-cart"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-title">Số đơn hàng</div>
+              <div class="stat-value">{{ revenueReport()?.orderCount | number }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-12 md:col-3">
+          <div class="stat-card bg-info border-round-xl">
+            <div class="stat-icon">
+              <i class="pi pi-dollar"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-title">Giá trị đơn trung bình</div>
+              <div class="stat-value">{{ revenueReport()?.averageOrderValue | currency:'VND':'symbol':'1.0-0' }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-12 md:col-3">
+          <div class="stat-card bg-warning border-round-xl">
+            <div class="stat-icon">
+              <i class="pi pi-box"></i>
+            </div>
+            <div class="stat-content">
+              <div class="stat-title">Sản phẩm đã bán</div>
+              <div class="stat-value">{{ revenueReport()?.totalProductsSold | number }}</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-12">
+          <p-divider>
+            <span class="p-tag">Biểu đồ</span>
+          </p-divider>
+        </div>
+        
+        <!-- Conversion rate visualization -->
+        <div class="col-12 md:col-6">
+          <p-card styleClass="h-full">
+            <ng-template pTemplate="title">
+              <div class="flex align-items-center">
+                <i class="pi pi-percentage text-primary mr-2"></i>
+                <span>Tỷ lệ chuyển đổi</span>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="content">
+              <p-chart type="doughnut" [data]="conversionChartData" [options]="doughnutOptions" height="300px"></p-chart>
+              <div class="flex justify-content-center mt-3">
+                <div class="text-center px-3">
+                  <div class="text-xl font-bold">{{ mockConversionRate }}%</div>
+                  <div class="text-sm text-600">Tỷ lệ chuyển đổi</div>
+                </div>
+                <div class="text-center px-3 border-left-1 border-300">
+                  <div class="text-xl font-bold">{{ mockTotalVisits | number }}</div>
+                  <div class="text-sm text-600">Lượt truy cập</div>
+                </div>
+                <div class="text-center px-3 border-left-1 border-300">
+                  <div class="text-xl font-bold">{{ revenueReport()?.orderCount | number }}</div>
+                  <div class="text-sm text-600">Đơn hàng</div>
+                </div>
+              </div>
+            </ng-template>
+          </p-card>
+        </div>
+        
+        <!-- Revenue comparison chart -->
+        <div class="col-12 md:col-6">
+          <p-card styleClass="h-full">
+            <ng-template pTemplate="title">
+              <div class="flex align-items-center">
+                <i class="pi pi-chart-bar text-primary mr-2"></i>
+                <span>So sánh doanh thu</span>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="content">
+              <p-chart type="bar" [data]="revenueComparisonData" [options]="barOptions" height="300px"></p-chart>
+              <div class="flex justify-content-center mt-3">
+                <div class="text-center px-3">
+                  <div class="text-xl font-bold">{{ revenueReport()?.totalRevenue | currency:'VND':'symbol':'1.0-0' }}</div>
+                  <div class="text-sm text-600">Kỳ này</div>
+                </div>
+                <div class="text-center px-3 border-left-1 border-300">
+                  <div class="text-xl font-bold">{{ mockPrevPeriodRevenue | currency:'VND':'symbol':'1.0-0' }}</div>
+                  <div class="text-sm text-600">Kỳ trước</div>
+                </div>
+                <div class="text-center px-3 border-left-1 border-300">
+                  <div class="text-xl font-bold" [ngClass]="{'text-success': +getGrowth() >= 0, 'text-danger': +getGrowth() < 0}">
+                    <i class="pi" [ngClass]="{'pi-arrow-up': +getGrowth() >= 0, 'pi-arrow-down': +getGrowth() < 0}"></i>
+                    {{getGrowth()}}%
+                  </div>
+                  <div class="text-sm text-600">Tăng trưởng</div>
+                </div>
+              </div>
+            </ng-template>
+          </p-card>
+        </div>
+      </div>
+    </p-tabPanel>
+    
+    <!-- Products tab -->
+    <p-tabPanel header="Phân tích sản phẩm" leftIcon="pi pi-box mr-2">
+      <div class="grid" *ngIf="topProducts().length > 0">
+        <!-- Top products chart -->
+        <div class="col-12 md:col-6">
+          <p-card styleClass="h-full">
+            <ng-template pTemplate="title">
+              <div class="flex align-items-center">
+                <i class="pi pi-sort-amount-up text-primary mr-2"></i>
+                <span>Top 5 sản phẩm bán chạy nhất</span>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="content">
+              <p-chart type="bar" [data]="productQuantityChartData" [options]="horizontalBarOptions" height="300px"></p-chart>
+            </ng-template>
+          </p-card>
+        </div>
+        
+        <!-- Top revenue products chart -->
+        <div class="col-12 md:col-6">
+          <p-card styleClass="h-full">
+            <ng-template pTemplate="title">
+              <div class="flex align-items-center">
+                <i class="pi pi-dollar text-primary mr-2"></i>
+                <span>Top 5 sản phẩm doanh thu cao nhất</span>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="content">
+              <p-chart type="bar" [data]="productRevenueChartData" [options]="horizontalBarOptions" height="300px"></p-chart>
+            </ng-template>
+          </p-card>
+        </div>
+        
+        <!-- Category distribution -->
+        <div class="col-12">
+          <p-card>
+            <ng-template pTemplate="title">
+              <div class="flex align-items-center">
+                <i class="pi pi-tags text-primary mr-2"></i>
+                <span>Phân bố doanh thu theo danh mục</span>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="content">
+              <div class="grid">
+                <div class="col-12 md:col-6">
+                  <p-chart type="pie" [data]="categoryChartData" [options]="pieOptions" height="300px"></p-chart>
+                </div>
+                <div class="col-12 md:col-6">
+                  <div class="category-stats">
+                    <div *ngFor="let category of getCategorySummary()" class="category-item border-round-md p-3 mb-2">
+                      <div class="category-name font-medium">{{category.name}}</div>
+                      <div class="category-values flex justify-content-between">
+                        <div>
+                          <span class="font-semibold">{{category.revenue | currency:'VND':'symbol':'1.0-0'}}</span>
+                          <span class="text-600 ml-2">({{category.percentage}}%)</span>
+                        </div>
+                        <div class="category-progress" [ngStyle]="{'width': category.percentage + '%'}"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </p-card>
+        </div>
+        
+        <!-- Products table -->
+        <div class="col-12">
+          <p-card>
+            <ng-template pTemplate="title">
+              <div class="flex align-items-center">
+                <i class="pi pi-list text-primary mr-2"></i>
+                <span>Chi tiết sản phẩm</span>
+              </div>
+            </ng-template>
+            <ng-template pTemplate="content">
+              <p-table 
+                [value]="topProducts()" 
+                styleClass="p-datatable-sm p-datatable-gridlines" 
+                [paginator]="true" 
+                [rows]="10"
+                [rowsPerPageOptions]="[5,10,20]"
+                [tableStyle]="{ 'min-width': '50rem' }"
+                [rowHover]="true"
+                responsiveLayout="scroll"
+              >
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th style="width: 5%">STT</th>
+                    <th style="width: 30%">Tên sản phẩm</th>
+                    <th style="width: 15%">Danh mục</th>
+                    <th style="width: 15%" class="text-right">Số lượng bán</th>
+                    <th style="width: 20%" class="text-right">Doanh thu</th>
+                    <th style="width: 15%" class="text-right">% Đóng góp</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-product let-i="rowIndex">
+                  <tr>
+                    <td class="text-center">{{ i + 1 }}</td>
+                    <td>
+                      <span class="product-name">{{ product.productName }}</span>
+                    </td>
+                    <td>
+                      <span class="product-category p-tag">{{ product.category }}</span>
+                    </td>
+                    <td class="text-right font-medium">{{ product.quantitySold | number }}</td>
+                    <td class="text-right font-medium">{{ product.revenue | currency:'VND':'symbol':'1.0-0' }}</td>
+                    <td class="text-right">
+                      <div class="flex align-items-center justify-content-end">
+                        <div class="percentage-bar" [style.width.%]="getRevenuePercentageValue(product.revenue)"></div>
+                        <span class="font-bold ml-2">{{ getRevenuePercentage(product.revenue) }}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td colspan="6" class="text-center p-4">
+                      Không có dữ liệu sản phẩm trong khoảng thời gian này.
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="paginatorleft">
+                  <div class="text-600">Tổng cộng: {{topProducts().length}} sản phẩm</div>
+                </ng-template>
+              </p-table>
+            </ng-template>
+          </p-card>
+        </div>
+      </div>
+    </p-tabPanel>
+  </p-tabView>
+</div>

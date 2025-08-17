@@ -1,0 +1,155 @@
+<app-header></app-header>
+<p-toast></p-toast>
+
+<div class="product-detail-container" *ngIf="product; else noProduct">
+  <div class="breadcrumb-container">
+    <!-- <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb> -->
+  </div>
+
+  <div class="product-content">
+    <!-- Product Image Gallery -->
+    <div class="product-gallery">
+      <div class="main-image">
+        <img [src]="selectedImage || product.imageUrls?.[0]" [alt]="product.name" class="product-main-img" *ngIf="selectedImage || product.imageUrls?.length" />
+      </div>
+      <div class="thumbnail-container" *ngIf="product.imageUrls?.length">
+        <div class="thumbnail" *ngFor="let image of product.imageUrls" 
+             [class.active]="selectedImage === image"
+             (click)="selectImage(image)">
+          <img [src]="image" [alt]="product.name" class="thumbnail-img" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Information -->
+    <div class="product-info">
+      <h1 class="product-name">{{ product.name }}</h1>
+      
+      <div class="product-rating" *ngIf="product.rating">
+        <p-rating [ngModel]="product.rating" [readonly]="true" [stars]="5"></p-rating>
+        <span class="review-count">{{ getReviewCount() }} đánh giá</span>
+      </div>
+      
+      <div class="product-price">
+        <span class="current-price">Giá Tiền: {{ formatCurrency(product.price ?? 0) }}</span>
+      </div>
+
+      <div class="product-stock">
+        <span class="current-price">Còn lại: {{ product.stock }}</span>
+      </div>
+
+      <div class="quantity-selector">
+        <span class="quantity-label">Số lượng:</span>
+        <div class="quantity-buttons">
+          <button pButton type="button" icon="pi pi-minus" (click)="decreaseQuantity()" [disabled]="quantity <= 1"></button>
+          <input type="number" [ngModel]="quantity" readonly />
+          <button pButton type="button" icon="pi pi-plus" (click)="increaseQuantity()"></button>
+        </div>
+      </div>
+
+      <div class="product-actions">
+        <p-button 
+          label="Thêm vào giỏ hàng" 
+          icon="pi pi-shopping-cart" 
+          styleClass="p-button cart-button"
+          [disabled]="!product.stock || product.stock === 0"
+          (click)="addToCart()">
+        </p-button>
+        <!-- <p-button 
+          label="Mua ngay" 
+          styleClass="p-button buy-button"
+          [disabled]="!product.stock || product.stock === 0"
+          (click)="buyNow()">
+        </p-button> -->
+      </div>
+
+      <div class="shipping-info">
+        <div class="info-item">
+          <i class="pi pi-truck"></i>
+          <span>Giao hàng nhanh (2-3 ngày làm việc)</span>
+        </div>
+        <div class="info-item">
+          <i class="pi pi-shield"></i>
+          <span>Bảo hành chính hãng 12 tháng</span>
+        </div>
+        <div class="info-item">
+          <i class="pi pi-undo"></i>
+          <span>Đổi trả miễn phí trong vòng 7 ngày</span>
+        </div>
+        <div class="info-item">
+          <i class="pi pi-check-circle"></i>
+          <span>Thanh toán an toàn & bảo mật</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-details">
+    <p-tabView [(activeIndex)]="activeTabIndex">
+      <p-tabPanel header="Mô tả chi tiết">
+        <div class="product-description" [innerHTML]="product.description || 'Không có mô tả chi tiết'"></div>
+      </p-tabPanel>
+      <p-tabPanel header="Đánh giá ({{ getReviewCount() }})">
+        <div class="reviews-container">
+          <!-- Thông tin tổng quan đánh giá -->
+          <div class="review-summary" *ngIf="reviews.length > 0">
+            <div class="average-rating">
+              <h3>{{ getAverageRating() | number:'1.1-1' }}/5</h3>
+              <p-rating [ngModel]="getAverageRating()" [readonly]="true" [stars]="5"></p-rating>
+              <p>Dựa trên {{ getReviewCount() }} đánh giá</p>
+            </div>
+          </div>
+          
+          <!-- Danh sách đánh giá -->
+          <div class="review-list" *ngIf="reviews.length > 0; else noReviews">
+            <div class="review-item" *ngFor="let review of reviews">
+              <div class="review-header">
+                <div class="reviewer">
+                  <div class="avatar">{{ review.fullName?.charAt(0) || 'U' }}</div>
+                  <div class="reviewer-info">
+                    <div class="reviewer-name">{{ review.fullName}}</div>
+                    <div class="review-date">{{ review.createdAt | date:'dd/MM/yyyy' }}</div>
+                  </div>
+                </div>
+                <p-rating [ngModel]="review.rating" [readonly]="true" [stars]="5"></p-rating>
+              </div>
+              <div class="review-content">{{ review.comment }}</div>
+            </div>
+          </div>
+          <ng-template #noReviews>
+            <div class="no-reviews">
+              <p>Chưa có đánh giá nào cho sản phẩm này</p>
+            </div>
+          </ng-template>
+        </div>
+      </p-tabPanel>
+    </p-tabView>
+  </div>
+
+  <div class="related-products" *ngIf="relatedProducts?.length">
+    <h3>Sản phẩm tương tự</h3>
+    <div class="product-carousel">
+      <div class="related-product" *ngFor="let relatedProduct of relatedProducts">
+        <a [routerLink]="['/product', relatedProduct.productId]" class="related-product-link">
+          <div class="related-product-image">
+            <img [src]="relatedProduct.imageUrls?.[0]" [alt]="relatedProduct.name" />
+          </div>
+          <div class="related-product-info">
+            <h4>{{ relatedProduct.name }}</h4>
+            <div class="related-product-price">{{ formatCurrency(relatedProduct.price) }}</div>
+            <button pButton type="button" icon="pi pi-shopping-cart" styleClass="p-button-sm"></button>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #noProduct>
+  <div class="no-product">
+    <p>Không tìm thấy sản phẩm. Vui lòng quay lại sau.</p>
+    <button pButton type="button" label="Quay lại trang chủ" routerLink="/homes" class="p-button-primary"></button>
+  </div>
+</ng-template>
+
+<app-footer></app-footer>

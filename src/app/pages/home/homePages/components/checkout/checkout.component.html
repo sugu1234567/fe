@@ -1,0 +1,185 @@
+<app-header></app-header>
+<p-toast></p-toast>
+<div class="container mx-auto p-4">
+  <p-toast position="top-right"></p-toast>
+  <div class="checkout-container my-4">
+    <h1 class="text-2xl font-bold mb-4">Thanh toán</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Thông tin đơn hàng -->
+      <div class="col-span-2">
+        <p-card header="Thông tin đơn hàng" styleClass="mb-4">
+          <ng-template pTemplate="content">
+            <div *ngIf="loading">
+              <p-skeleton height="2rem" styleClass="mb-2"></p-skeleton>
+              <p-skeleton height="2rem" styleClass="mb-2"></p-skeleton>
+              <p-skeleton height="2rem"></p-skeleton>
+            </div>
+
+            <div *ngIf="!loading">
+              <p-table [value]="cartItems" styleClass="p-datatable-sm">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>Sản phẩm</th>
+                    <th>Giá</th>
+                    <th>Số lượng</th>
+                    <th>Tổng</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-item>
+                  <tr>
+                    <td>{{ item.productName }}</td>
+                    <td>{{ formatCurrency(item.price) }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ formatCurrency(item.price * item.quantity) }}</td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="footer">
+                  <tr>
+                    <td colspan="3" class="text-right font-bold">Tổng tiền sản phẩm:</td>
+                    <td>{{ formatCurrency(totalAmount) }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-right font-bold">Phí vận chuyển:</td>
+                    <td>{{ formatCurrency(shippingFee) }}</td>
+                  </tr>
+                  <tr>
+                    <td colspan="3" class="text-right font-bold">Tổng cộng:</td>
+                    <td class="font-bold text-red-600">{{ formatCurrency(getTotalPayment()) }}</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+            </div>
+          </ng-template>
+        </p-card>
+
+        <!-- Địa chỉ giao hàng -->
+        <p-card header="Địa chỉ giao hàng" styleClass="mb-4">
+          <ng-template pTemplate="content">
+            <div *ngIf="loadingAddresses">
+              <p-skeleton height="4rem"></p-skeleton>
+            </div>
+            
+            <div *ngIf="!loadingAddresses">
+              <div *ngIf="selectedAddress" class="address-card border p-3 rounded-md mb-3">
+                <div class="font-semibold">{{ selectedAddress.fullName }}</div>
+                <div>Số điện thoại: {{ selectedAddress.phoneNumber }}</div>
+                <div>{{ selectedAddress.address }}</div>
+                <div *ngIf="selectedAddress.default" class="text-sm mt-1 text-blue-600">Địa chỉ mặc định</div>
+              </div>
+              
+              <div class="flex gap-2">
+                <button pButton type="button" label="Thay đổi" icon="pi pi-map-marker" 
+                  class="p-button-outlined" (click)="showAddressDialog()"></button>
+                <button pButton type="button" label="Thêm địa chỉ mới" icon="pi pi-plus" 
+                  class="p-button-outlined p-button-secondary" (click)="navigateToAddresses()"></button>
+              </div>
+            </div>
+          </ng-template>
+        </p-card>
+
+        <!-- Phương thức thanh toán -->
+        <p-card header="Phương thức thanh toán" styleClass="mb-4">
+          <ng-template pTemplate="content">
+            <form [formGroup]="checkoutForm">
+              <div class="mb-4">
+                <div *ngFor="let method of paymentMethods" class="field-radiobutton mb-2">
+                  <p-radioButton [value]="method.value" formControlName="paymentMethod" 
+                    [inputId]="'payment_' + method.value"></p-radioButton>
+                  <label [for]="'payment_' + method.value" class="ml-2">{{ method.label }}</label>
+                </div>
+              </div>
+
+              <div *ngIf="checkoutForm.value.paymentMethod === 'VNPAY'" class="p-3 bg-blue-50 rounded-md mb-4">
+                <div class="flex items-center gap-2">
+                  <i class="pi pi-info-circle text-blue-500"></i>
+                  <span class="text-sm">
+                    Bạn sẽ được chuyển đến cổng thanh toán VNPAY sau khi đặt đơn hàng
+                  </span>
+                </div>
+              </div>
+
+              <div class="field mb-4">
+                <label for="note" class="block mb-2">Ghi chú (tùy chọn)</label>
+                <textarea pInputTextarea id="note" formControlName="note" rows="3" 
+                  class="w-full" placeholder="Ghi chú cho đơn hàng"></textarea>
+              </div>
+            </form>
+          </ng-template>
+        </p-card>
+      </div>
+
+      <!-- Tóm tắt đơn hàng -->
+      <div class="col-span-1">
+        <p-card header="Tóm tắt đơn hàng" styleClass="sticky top-4">
+          <ng-template pTemplate="content">
+            <div *ngIf="loading">
+              <p-skeleton height="2rem" styleClass="mb-2"></p-skeleton>
+              <p-skeleton height="2rem" styleClass="mb-2"></p-skeleton>
+            </div>
+
+            <div *ngIf="!loading" class="summary-content">
+              <div class="flex justify-between mb-2">
+                <span>Tổng tiền sản phẩm:</span>
+                <span>{{ formatCurrency(totalAmount) }}</span>
+              </div>
+              <div class="flex justify-between mb-2">
+                <span>Phí vận chuyển:</span>
+                <span>{{ formatCurrency(shippingFee) }}</span>
+              </div>
+              <hr class="my-3" />
+              <div class="flex justify-between mb-4 font-bold">
+                <span>Tổng thanh toán:</span>
+                <span class="text-red-600">{{ formatCurrency(getTotalPayment()) }}</span>
+              </div>
+
+              <button pButton type="button" label="Đặt hàng" icon="pi pi-check" 
+                class="w-full p-button-lg" [loading]="submitting" 
+                [disabled]="checkoutForm.invalid || !selectedAddress || submitting"
+                (click)="placeOrder()"></button>
+            </div>
+          </ng-template>
+        </p-card>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog chọn địa chỉ -->
+  <p-dialog header="Chọn địa chỉ giao hàng" [(visible)]="showAddressSelector" 
+    [style]="{width: '90%', maxWidth: '600px'}" [modal]="true">
+    <div *ngIf="loadingAddresses">
+      <p-skeleton height="4rem" styleClass="mb-2"></p-skeleton>
+      <p-skeleton height="4rem" styleClass="mb-2"></p-skeleton>
+    </div>
+    
+    <div *ngIf="!loadingAddresses && savedAddresses.length === 0" class="text-center py-4">
+      <p>Bạn chưa có địa chỉ nào. Vui lòng thêm địa chỉ mới.</p>
+      <button pButton type="button" label="Thêm địa chỉ mới" icon="pi pi-plus" 
+        class="mt-3" (click)="navigateToAddresses()"></button>
+    </div>
+    
+    <div *ngIf="!loadingAddresses && savedAddresses.length > 0" class="address-list">
+      <div *ngFor="let address of savedAddresses" 
+           class="address-item border rounded-md p-3 mb-2 cursor-pointer"
+           [class.bg-blue-50]="selectedAddressId === address.id"
+           (click)="selectAddress(address)">
+        <div class="flex justify-between">
+          <div class="font-semibold">{{ address.fullName }}</div>
+          <div *ngIf="address.default" class="text-sm text-blue-600">Mặc định</div>
+        </div>
+        <div>Số điện thoại: {{ address.phoneNumber }}</div>
+        <div>{{ address.address }}</div>
+      </div>
+    </div>
+    
+    <ng-template pTemplate="footer">
+      <div class="flex justify-between">
+        <button pButton type="button" label="Thêm địa chỉ mới" icon="pi pi-plus" 
+          class="p-button-outlined" (click)="navigateToAddresses()"></button>
+        <button pButton type="button" label="Đóng" icon="pi pi-times" 
+          class="p-button-outlined p-button-secondary" (click)="hideAddressDialog()"></button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>
+<app-footer></app-footer>
